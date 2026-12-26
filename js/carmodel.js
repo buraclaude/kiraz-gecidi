@@ -1,6 +1,7 @@
 // Kokpit modeli: iç kamerada görülen direksiyon, gösterge, eller ve kaput. +z ileri, +x sol, y yukarı.
 // Dışarıdan görülen arabalar carglb.js ile yüklenir.
 import * as THREE from 'three';
+import { LITE } from './device.js';
 import { G, std, patch, canvas, tex, merge, paint, box, cyl, NOISE } from './shared.js';
 import { rng } from './track.js';
 
@@ -119,10 +120,10 @@ export function makeCar(roadGround) {
   // temas gölgesi
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 5.5).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex(canvas(128, 256, (g, w, h) => { const im = g.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = Math.abs(x / w * 2 - 1) * 1.45, v = Math.abs(y / h * 2 - 1) * 2.75; const d = Math.hypot(Math.max(0, u - .62), Math.max(0, v - 1.95)); im.data.set([0, 0, 0, 235 * Math.pow(Math.max(0, 1 - d / .72), 1.8)], (y * w + x) * 4); } g.putImageData(im, 0, 0); })), transparent: true, depthWrite: false, opacity: .85 })); blob.position.y = .018; blob.renderOrder = 1; root.add(blob);
   // far ışığı
-  const spot = new THREE.SpotLight(0xffe9c8, 0, 95, .62, .7, 1.25); spot.position.set(0, .75, 2.1); spot.target.position.set(0, -.55, 16); body.add(spot, spot.target); spot.visible = false;
-  const tailL = new THREE.PointLight(0xff2010, 0, 9, 1.8); tailL.position.set(0, .7, -2.7); body.add(tailL); tailL.visible = false;
+  const spot = new THREE.SpotLight(0xffe9c8, 0, 95, .62, .7, 1.25); spot.position.set(0, .75, 2.1); spot.target.position.set(0, -.55, 16); body.add(spot, spot.target); spot.visible = LITE;
+  const tailL = new THREE.PointLight(0xff2010, 0, 9, 1.8); tailL.position.set(0, .7, -2.7); body.add(tailL); tailL.visible = LITE;
 
-  const api = { mirT, root, body, wheels, driver, blob, DX, setPaint(hex) { C.a.value.set(hex); C.b.value.set(hex).multiplyScalar(.55); C.c.value.set(hex); }, lights: false, setLights(on) { api.lights = on; spot.visible = tailL.visible = on; } };
+  const api = { mirT, root, body, wheels, driver, blob, DX, setPaint(hex) { C.a.value.set(hex); C.b.value.set(hex).multiplyScalar(.55); C.c.value.set(hex); }, lights: false, setLights(on) { api.lights = on; spot.visible = tailL.visible = on || LITE; } };
   api.setPaint('#e9e8e3'); let disc = 0, dashN = 0; const dg = dash.getContext('2d'); const q = new THREE.Quaternion(), up = V(0, 1, 0), v1 = V(), v2 = V();
   const link = (m, a, b) => { m.position.copy(a); v2.subVectors(b, a); const l = v2.length(); m.quaternion.setFromUnitVectors(up, v2.multiplyScalar(1 / l)); m.scale.set(1, l, 1); };
   // st: {x,y,z,yaw,pitchR,rollR,roll,pitch,steer,rotF,rotR,brk,hand,rpm,speed,gear,thr}

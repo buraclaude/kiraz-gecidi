@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kiraz Geçidi</title>
+<link rel="modulepreload" href="js/samples.js">
+<meta name="theme-color" content="#1a1019">
+<meta name="description" content="Kiraz çiçekli bir dağ geçidinde sekiz Japon arabasıyla oynanan 3D drift oyunu. Türkçe, English, 日本語.">
+<meta property="og:title" content="Kiraz Geçidi">
+<meta property="og:description" content="Dağ yolunda, çiçekler dökülürken, yan yan.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d8341c'/%3E%3Cpath d='M5 9q11 4 22 0M8 15h16M11 11v14M21 11v14' stroke='%23fff7f5' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:ital,wght@0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head>
+<body class="load">
+<canvas id="gl" data-ta="goruntu" aria-label="Oyun görüntüsü"></canvas>
+
+<div id="loading"><div><h1 data-t="ad">Kiraz Geçidi</h1><div class="bar"><i id="lbar"></i></div><p id="ltext" data-t="yukleniyor">Yükleniyor</p></div></div>
+
+<main id="menu" hidden>
+  <header><h1 data-t="ad">Kiraz Geçidi</h1><p data-t="slogan">Dağ yolunda, çiçekler dökülürken, yan yan.</p><div id="lang" class="seg" role="group" data-ta="dil" aria-label="Dil"></div></header>
+  <section id="pick" data-ta="arabalar" aria-label="Araba seçimi">
+    <h2 id="c-name"></h2><p id="c-spec"></p><p id="c-say"></p>
+    <div class="cr"><button id="c-prev" data-ta="onceki" aria-label="Önceki araba">◀</button><div id="cars"></div><button id="c-next" data-ta="sonraki" aria-label="Sonraki araba">▶</button></div>
+    <div class="cl"><i id="c-load"></i></div>
+  </section>
+  <section class="panel" data-ta="ayarlar" aria-label="Sürüş ayarları">
+    <fieldset id="f-paint"><legend><span data-t="boya">Boya</span> <b></b></legend><div class="sw"></div></fieldset>
+    <fieldset id="f-time"><legend data-t="saat">Saat</legend><div class="seg"></div></fieldset>
+    <fieldset id="f-rain"><legend data-t="hava">Hava</legend><div class="seg"></div></fieldset>
+    <fieldset id="f-assist"><legend data-t="surus">Sürüş</legend><div class="seg"></div><p class="hint"></p></fieldset>
+    <fieldset id="f-mode"><legend data-t="mod">Mod</legend><div class="seg"></div><p class="hint"></p></fieldset>
+    <button id="go" class="go" data-t="sur">Sür</button>
+  </section>
+  <footer class="keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> <span data-t="t_surus">sürüş</span></span><span><kbd data-t="bosluk">Boşluk</kbd> <span data-t="t_el">el freni</span></span><span><kbd>Shift</kbd> <span data-t="t_deb">debriyaj atma</span></span><span><kbd>C</kbd> <span data-t="t_kam">kamera</span></span><span><kbd>N</kbd> <span data-t="t_har">harita</span></span><span><kbd>R</kbd> <span data-t="t_don">yola dön</span></span><span><kbd>T</kbd> <span data-t="t_tek">tekrar</span></span><span><kbd>Esc</kbd> <span data-t="t_menu">menü</span></span><button id="cr-open" data-t="c_ac">Model ve seslerin yapımcıları</button></footer>
+</main>
+
+<div id="credits" role="dialog" data-ta="yapimcilar" aria-label="Yapımcılar" hidden><div class="card"><h2 data-t="yapimcilar">Yapımcılar</h2><p data-t="c_m">3B modeller Sketchfab'dan, CC BY 4.0 lisansıyla. Oyun için sadeleştirildi ve renkleri düzenlendi; arabaların tekerlekleri ayrıldı, boyaları yeniden yapıldı.</p><ul id="cr-list"></ul><h3 data-t="c_ses">Ses kayıtları</h3><p data-t="c_s">Motor, lastik, egzoz, çarpma, yol ve yağmur sesleri gerçek kayıtlardan. Kısa döngülere bölündü, devirleri sabitlendi, tınıları ve yükseklikleri eşitlendi. Bazı arabalar yakın bir motorun kaydını kullanır.</p><ul id="cr-snd"></ul><h3 data-t="c_doku">Doku ve gökyüzü</h3><p data-t="c_d">Gökyüzü ve yüzey fotoğrafları, ot, çalı, eğrelti ve kaya taramaları: Poly Haven, CC0.</p><p class="lic"><span data-t="c_lis">Lisans metinleri:</span> <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a></p><button id="cr-close" class="go" data-t="kapat">Kapat</button></div></div>
+
+<div id="hud" hidden>
+  <div class="tl"><span id="h-total">0</span><small id="h-best"></small></div>
+  <div id="h-clock" hidden>2:00</div>
+  <div class="score" id="h-score"><b id="h-pts">0</b><i id="h-mul">×1</i>
+    <svg viewBox="-110 -14 220 44" aria-hidden="true"><path d="M-100 0A260 260 0 0 0 100 0" class="arc"/><path id="h-arc" class="fill" d=""/><g id="h-nd"><path d="M0 12l-5 11h10z"/></g><text id="h-ang" y="8" text-anchor="middle">0°</text></svg>
+    <div class="chain"><i id="h-chain"></i></div></div>
+  <div id="toast" role="status"></div>
+  <button id="map" data-ta="harita" aria-label="Mini harita"><canvas></canvas></button>
+  <canvas id="tach" width="440" height="440" aria-hidden="true"></canvas>
+  <nav class="tr"><button data-a="cam" data-t="kamera">Kamera</button><button data-a="replay" data-t="tekrar">Tekrar</button><button data-a="mute" data-t="ses">Ses</button><button data-a="menu" data-t="menu">Menü</button></nav>
+  <div id="touch"><div class="l"><button data-k="left" data-ta="sola" aria-label="Sola">◀</button><button data-k="right" data-ta="saga" aria-label="Sağa">▶</button></div><div class="r"><button data-k="kick" data-t="debriyaj">Debriyaj</button><button data-k="hand" data-t="elfreni">El freni</button><button data-k="brake" data-t="fren">Fren</button><button data-k="gas" data-t="gaz">Gaz</button></div></div>
+</div>
+
+<div id="rep" hidden><span class="dot"></span><b id="r-name">Tekrar</b><button id="r-exit">Sürüşe dön</button></div>
+
+<div id="end" hidden><div class="card"><p data-t="bitti">Süre doldu</p><strong id="e-score">0</strong><p id="e-best"></p><dl><div><dt data-t="e_zincir">En uzun zincir</dt><dd id="e-chain">0</dd></div><div><dt data-t="e_aci">En büyük açı</dt><dd id="e-ang">0°</dd></div><div><dt data-t="e_carpan">En yüksek çarpan</dt><dd id="e-mul">×1</dd></div></dl><div class="row"><button id="e-replay" class="go" data-t="tekrariizle">Tekrarı izle</button><button id="e-again" data-t="birdaha">Bir daha</button><button id="e-menu" data-t="menu">Menü</button></div></div></div>
+<script type="module" src="js/lang.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

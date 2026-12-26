@@ -2,6 +2,7 @@
 // Dosya biçimi: "KARG", başlık uzunluğu, JSON başlık, sonra nicelenmiş köşe verileri (bkz. meshes[].o).
 import { t } from './lang.js';
 import * as THREE from 'three';
+import { LITE, shrink } from './device.js';
 import { G, patch, canvas, tex } from './shared.js';
 import { fetchBin } from './bin.js';
 
@@ -46,10 +47,10 @@ export function buildCar({ J, geo }, maps, spec) {
   const wheels = J.wheels.map((w, i) => { const f = i < 2, s = i & 1 ? -1 : 1, piv = new THREE.Group(), spin = new THREE.Group(); piv.add(spin); root.add(piv); piv.position.set(...w.p); const h = new THREE.Group(); if (s < 0) h.rotation.y = Math.PI; spin.add(h); mesh(f ? 'wf' : 'wr', opaque, h); const c = geo[f ? 'cf' : 'cr']; if (c) { const cg = new THREE.Group(); cg.scale.x = s; piv.add(cg); mesh(f ? 'cf' : 'cr', opaque, cg); } return { piv, spin, s, f, p: w.p, r: w.r }; });
   const [lo, hi] = J.box, L = hi[2] - lo[2], W = hi[0] - lo[0], cz = (hi[2] + lo[2]) / 2;
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(W + 1.1, L + 1.1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tex(canvas(128, 256, (g, w, h) => { const im = g.createImageData(w, h), a = (W + 1.1) / 2, b = (L + 1.1) / 2; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = Math.abs(x / w * 2 - 1) * a, v = Math.abs(y / h * 2 - 1) * b, d = Math.hypot(Math.max(0, u - W / 2 + .30), Math.max(0, v - L / 2 + .45)); im.data.set([0, 0, 0, 225 * Math.pow(Math.max(0, 1 - d / .62), 2)], (y * w + x) * 4); } g.putImageData(im, 0, 0); })), transparent: true, depthWrite: false, opacity: .82 })); blob.position.set(0, .018, cz); blob.renderOrder = 1; root.add(blob);
-  const spot = new THREE.SpotLight(0xffe9c8, 0, 95, .62, .7, 1.25); spot.position.set(0, .72, hi[2] - .1); spot.target.position.set(0, -.55, hi[2] + 14); body.add(spot, spot.target); spot.visible = false;
-  const tailL = new THREE.PointLight(0xff2010, 0, 9, 1.8); tailL.position.set(0, .7, lo[2] - .45); body.add(tailL); tailL.visible = false;
+  const spot = new THREE.SpotLight(0xffe9c8, 0, 95, .62, .7, 1.25); spot.position.set(0, .72, hi[2] - .1); spot.target.position.set(0, -.55, hi[2] + 14); body.add(spot, spot.target); spot.visible = LITE;
+  const tailL = new THREE.PointLight(0xff2010, 0, 9, 1.8); tailL.position.set(0, .7, lo[2] - .45); body.add(tailL); tailL.visible = LITE;
   const api = { root, body, wheels, J, spec, box: J.box, lights: false, exhaust: new THREE.Vector3(...(spec.ex || [-.45, .27, lo[2]])),
-    setPaint(hex, flat) { if (hex) { uP.value.set(hex); uOwn.value = 0; uFl.value = flat ? 1 : 0; } else { uOwn.value = maps.p ? 1 : 0; if (!maps.p) uP.value.set(spec.paint); uFl.value = spec.flat ? 1 : 0; } }, setLights(on) { api.lights = on; spot.visible = tailL.visible = on; },
+    setPaint(hex, flat) { if (hex) { uP.value.set(hex); uOwn.value = 0; uFl.value = flat ? 1 : 0; } else { uOwn.value = maps.p ? 1 : 0; if (!maps.p) uP.value.set(spec.paint); uFl.value = spec.flat ? 1 : 0; } }, setLights(on) { api.lights = on; spot.visible = tailL.visible = on || LITE; },
     dispose() { root.removeFromParent(); for (const k in geo) geo[k].dispose(); for (const k in M) M[k].dispose(); for (const k in maps) maps[k]?.dispose(); blob.geometry.dispose(); blob.material.map.dispose(); blob.material.dispose(); } };
   api.setPaint(null);
   api.pose = (st) => {
@@ -63,6 +64,6 @@ export function buildCar({ J, geo }, maps, spec) {
 const TL = new THREE.TextureLoader();
 export async function loadCar(spec, dir, on) {
   const P = parseBin(await fetchBin(`${dir}${spec.id}.json`, on)), maps = {};
-  await Promise.all([...P.J.maps, ...(spec.livery ? ['p'] : [])].map(async k => { const t = await TL.loadAsync(`${dir}${spec.id}_${k}.jpg`); t.flipY = false; t.anisotropy = 8; t.colorSpace = k === 'd' || k === 'p' ? THREE.SRGBColorSpace : THREE.NoColorSpace; maps[k] = t; }));
+  await Promise.all([...P.J.maps, ...(spec.livery ? ['p'] : [])].map(async k => { const t = await TL.loadAsync(`${dir}${spec.id}_${k}.jpg`); t.flipY = false; t.anisotropy = 8; t.colorSpace = k === 'd' || k === 'p' ? THREE.SRGBColorSpace : THREE.NoColorSpace; maps[k] = shrink(t, 1024); }));
   return buildCar(P, maps, spec);
 }

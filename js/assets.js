@@ -1,9 +1,10 @@
 // İndirilen doğa paketi: taranmış ağaç, kaya, eğrelti, torii geometrisi ile fotoğraf dokuları ve gökyüzleri.
 import * as THREE from 'three';
+import { shrink } from './device.js';
 import { fetchBin } from './bin.js';
 export const A = { g: {}, t: {} };
 const TL = new THREE.TextureLoader();
-async function tex(k, url, o = {}) { const t = await TL.loadAsync(url); t.colorSpace = o.lin ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.flipY = !!o.flip; t.anisotropy = o.an ?? 8; if (!o.clamp) t.wrapS = t.wrapT = THREE.RepeatWrapping; return A.t[k] = t; }
+async function tex(k, url, o = {}) { const t = await TL.loadAsync(url); t.colorSpace = o.lin ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.flipY = !!o.flip; t.anisotropy = o.an ?? 8; if (!o.clamp) t.wrapS = t.wrapT = THREE.RepeatWrapping; return A.t[k] = shrink(t, 1024); }
 function parse(buf) {
   const n = new DataView(buf).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))); let o = 4 + n;
   for (const m of H) {

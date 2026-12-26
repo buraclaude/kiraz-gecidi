@@ -1,5 +1,6 @@
 // Görüntü sonrası: HDR sahne -> parlama, güneş hüzmeleri, araca dokunmayan hareket bulanıklığı, ton eşleme.
 import * as THREE from 'three';
+import { LITE } from './device.js';
 const VS = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }`;
 const sm = (u, f) => new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: u, vertexShader: VS, fragmentShader: `varying vec2 vUv; ${f}` });
 export class Post {
@@ -25,9 +26,11 @@ export class Post {
         float fr = .03 + .97 * pow(1. - max(dot(-v, up), 0.), 4.); s.rgb = mix(s.rgb, hc, hit * clamp(fr * 1.5 + .06, 0., .92) * mix(.55, 1., w) * smoothstep(0., .25, w)); } gl_FragColor = vec4(s.rgb, 1.); }`);
     this.prev = new THREE.Matrix4(); this.vp = new THREE.Matrix4(); this.v = new THREE.Vector3(); this.lv = [];
   }
+  // geçişleri de önceden derle
+  async warm(wet) { for (const m of [this.down, this.up, this.mask, this.ray, this.fin, ...(wet ? [this.ssr] : [])]) { this.q.material = m; await this.R.compileAsync(this.s, this.c); } }
   size(w, h) {
     this.w = w; this.h = h; const o = { type: THREE.HalfFloatType, depthBuffer: false }; this.rt?.dispose(); this.lv.forEach(r => r.dispose()); this.rA?.dispose(); this.rB?.dispose();
-    this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) }); this.lv = []; let a = w, b = h; for (let i = 0; i < 6; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.lv.push(new THREE.WebGLRenderTarget(a, b, o)); } this.rA = new THREE.WebGLRenderTarget(w >> 2, h >> 2, o); this.rB = new THREE.WebGLRenderTarget(w >> 2, h >> 2, o); this.rS?.dispose(); this.rS = null; this.fresh = true;
+    this.rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: LITE ? 2 : 4, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) }); this.lv = []; let a = w, b = h; for (let i = 0; i < 6; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.lv.push(new THREE.WebGLRenderTarget(a, b, o)); } this.rA = new THREE.WebGLRenderTarget(w >> 2, h >> 2, o); this.rB = new THREE.WebGLRenderTarget(w >> 2, h >> 2, o); this.rS?.dispose(); this.rS = null; this.fresh = true;
   }
   pass(m, to) { this.q.material = m; this.R.setRenderTarget(to); this.R.render(this.s, this.c); }
   render(scene, cam, o) { // o: {sun, sunI, ex, mb, carM, fade, time, night}

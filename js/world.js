@@ -1,5 +1,6 @@
 // Dünya: gökyüzü, arazi, yol, duvar, bariyer, bitki örtüsü, torii, göl, dağlar.
 import * as THREE from 'three';
+import { LITE } from './device.js';
 import { rng, WALL_IN, WALL_OUT } from './track.js';
 import { G, std, patch, NOISE, canvas, tex, noiseField, normalFrom, merge, paint, box, cyl } from './shared.js';
 import { makeFoliage, Forest } from './foliage.js';
@@ -48,9 +49,10 @@ export class World {
     this.pmrem = new THREE.PMREMGenerator(this.R);
     this.dome = new THREE.Mesh(new THREE.SphereGeometry(3400, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: U, vertexShader: `varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * viewMatrix * vec4(position + cameraPosition, 1.); gl_Position = p.xyww; gl_Position.z = p.w * .99999; }`, fragmentShader: `varying vec3 vD; ${get} void main(){ vec3 d = normalize(vD); vec3 c = photo(d); c = mix(c, uFogA, smoothstep(.05, -.04, d.y) * .8); float s = dot(d, uSunDir); if (disc > 0.) { if (uNight > .5) { c += uSunCol * smoothstep(.99965, .99975, s) * disc * 1.6 + uSunCol * pow(max(s, 0.), 900.) * .5; } else c += uSunCol * (smoothstep(.9990, .9997, s) * disc + pow(max(s, 0.), 1500.) * 3. + pow(max(s, 0.), 90.) * .18); } gl_FragColor = vec4(c, 1.); }` }));
     this.dome.frustumCulled = false; this.dome.renderOrder = 10; this.scene.add(this.dome);
-    this.sun = new THREE.DirectionalLight(0xffffff, 3); const s = this.sun.shadow; s.mapSize.set(2048, 2048); s.camera.near = 1; s.camera.far = 420; s.bias = -.0006; s.normalBias = .06; s.radius = 2.2; this.setShadow(62); this.sun.castShadow = true; this.scene.add(this.sun, this.sun.target);
+    this.sun = new THREE.DirectionalLight(0xffffff, 3); const s = this.sun.shadow; s.mapSize.setScalar(LITE ? 1024 : 2048); s.camera.near = 1; s.camera.far = 420; s.bias = -.0006; s.normalBias = .06; s.radius = 2.2; this.setShadow(62); this.sun.castShadow = true; this.scene.add(this.sun, this.sun.target);
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 1); this.scene.add(this.hemi);
-    this.lampL = [0, 1, 2].map(() => { const l = new THREE.PointLight(0xffc27a, 0, 34, 1.7); l.visible = false; this.scene.add(l); return l; });
+    // telefonda ışık sayısı hiç değişmez: değişirse bütün gölgelendiriciler yeniden derlenir
+    this.lampL = (LITE ? [0] : [0, 1, 2]).map(() => { const l = new THREE.PointLight(0xffc27a, 0, 34, 1.7); l.visible = LITE; this.scene.add(l); return l; });
   }
   setShadow(r) { const c = this.sun.shadow.camera; c.left = -r; c.right = r; c.top = r; c.bottom = -r; c.updateProjectionMatrix(); this.shR = r; }
   async setTime(name, rain) {
@@ -62,7 +64,7 @@ export class World {
     const R = this.R, old = R.getRenderTarget(); this.quad.material = this.bakeMat; R.setRenderTarget(this.skyRT); R.render(this.quadS, this.quadC); R.setRenderTarget(old);
     if (this.envRT) this.envRT.dispose(); this.envRT = this.pmrem.fromEquirectangular(this.skyRT.texture); this.scene.environment = this.envRT.texture; this.scene.environmentIntensity = P.env * (rain ? .95 : 1);
     const k = rain ? .14 : 1; this.sun.color.set(P.sunCol); this.sun.intensity = P.sunI * k; G.uSunCol.value.set(P.sunCol).multiplyScalar(P.sunI * k * .32); this.hemi.color.set(P.hemiS); this.hemi.groundColor.set(P.hemiG); this.hemi.intensity = P.hemi * (rain ? 1.15 : 1);
-    G.uFogD.value = P.fog * (rain ? 3.2 : 1); G.uNight.value = P.night; G.uWet.value = rain ? 1 : 0; this.exposure = P.exp * (rain ? 1.12 : 1); this.lampL.forEach(l => l.visible = !!P.night);
+    G.uFogD.value = P.fog * (rain ? 3.2 : 1); G.uNight.value = P.night; G.uWet.value = rain ? 1 : 0; this.exposure = P.exp * (rain ? 1.12 : 1); this.lampL.forEach(l => { l.visible = LITE || !!P.night; if (!P.night) l.intensity = 0; });
   }
 
   // ---------- arazi ağı
@@ -191,7 +193,7 @@ export class World {
   update(dt, cam, focus) {
     G.uTime.value += dt; const d = G.uSunDir.value; // gölge kamerası aracın önünü izler, texel'e oturur
     const f = this._f || (this._f = new THREE.Vector3()), dir = this._d || (this._d = new THREE.Vector3()); cam.getWorldDirection(dir); dir.y = 0; dir.normalize(); f.copy(focus).addScaledVector(dir, this.shR * .55); const tx = this.shR * 2 / 2048 * 4; f.x = Math.round(f.x / tx) * tx; f.y = Math.round(f.y / tx) * tx; f.z = Math.round(f.z / tx) * tx; this.sun.target.position.copy(f); this.sun.position.copy(f).addScaledVector(d, 210); this.sun.target.updateMatrixWorld();
-    this.forest.update(cam); const c = cam.position; for (const o of this.cells) { const q = Math.hypot(o.c.x - c.x, o.c.z - c.z) - o.r; o.m.visible = q < o.far; o.m.castShadow = o.shadow && q < 125; if (o.lod) { o.m.geometry = q > 85 ? o.lod : o.geo; o.m.receiveShadow = q < 130; } }
+    this.forest.update(cam); const c = cam.position; for (const o of this.cells) { const q = Math.hypot(o.c.x - c.x, o.c.z - c.z) - o.r; o.m.visible = q < (LITE && o.far < 200 ? o.far * .7 : o.far); o.m.castShadow = o.shadow && q < (LITE ? 80 : 125); if (o.lod) { o.m.geometry = q > 85 ? o.lod : o.geo; o.m.receiveShadow = q < 130; } }
     if (G.uNight.value) { const a = this.lamps.map(p => [p.distanceToSquared(focus), p]).sort((x, y) => x[0] - y[0]); this.lampL.forEach((l, i) => { l.position.copy(a[i][1]); l.intensity = 95 * Math.max(0, 1 - Math.sqrt(a[i][0]) / 130); }); }
   }
 }
