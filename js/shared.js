@@ -4,7 +4,7 @@ import { rng } from './track.js';
 
 export const G = {
   uTime: { value: 0 }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uSunCol: { value: new THREE.Color(1, 1, 1) },
-  uFogA: { value: new THREE.Color() }, uFogB: { value: new THREE.Color() }, uFogD: { value: 0.0016 }, uWet: { value: 0 }, uNight: { value: 0 },
+  uFogA: { value: new THREE.Color() }, uFogB: { value: new THREE.Color() }, uFogD: { value: 0.0016 }, uWet: { value: 0 }, uNight: { value: 0 }, uGlow: { value: 0 },
   uCar: { value: new THREE.Vector4() }, uWind: { value: 1 },
 };
 
@@ -17,7 +17,7 @@ const FOG_F = `{ float fd = length(vFogRay); vec3 fr = vFogRay / fd; float fh = 
 export function patch(mat, opt = {}) {
   mat.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, G, opt.uniforms || {});
-    const head = `uniform float uTime, uWet, uNight, uWind, uFogD; uniform vec3 uSunDir, uSunCol, uFogA, uFogB; uniform vec4 uCar; varying vec3 vFogRay; varying vec3 vWPos; varying vec3 vOPos; varying vec3 vONor;\n`;
+    const head = `uniform float uTime, uWet, uNight, uGlow, uWind, uFogD; uniform vec3 uSunDir, uSunCol, uFogA, uFogB; uniform vec4 uCar; varying vec3 vFogRay; varying vec3 vWPos; varying vec3 vOPos; varying vec3 vONor;\n`;
     sh.vertexShader = head + (opt.vpars || '') + '\n' + sh.vertexShader
       .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>\nvONor = objectNormal;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvOPos = position;\n${opt.vert || ''}`)
@@ -49,8 +49,9 @@ float fbm(vec2 p){ float a = 0.5, s = 0.0; for(int i=0;i<4;i++){ s += a*vn(p); p
 `;
 
 export function canvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; }
+export const made = []; // haritanın ürettiği dokular; harita değişince bırakılır
 export function tex(c, o = {}) {
-  const t = new THREE.CanvasTexture(c); t.colorSpace = o.linear ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.anisotropy = o.aniso ?? 8;
+  const t = new THREE.CanvasTexture(c); made.push(t); t.colorSpace = o.linear ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.anisotropy = o.aniso ?? 8;
   if (o.repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; } t.generateMipmaps = true; return t;
 }
 // döşenebilir değer gürültüsü alanı

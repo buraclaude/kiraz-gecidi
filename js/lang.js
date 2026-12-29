@@ -3,17 +3,24 @@ export const LANGS = { tr: 'Türkçe', en: 'English', ja: '日本語' };
 const CODE = Object.keys(LANGS), LOC = { tr: 'tr-TR', en: 'en-US', ja: 'ja-JP' };
 const D = {
   ad: ['Kiraz Geçidi', 'Sakura Pass', '桜峠'],
-  slogan: ['Dağ yolunda, çiçekler dökülürken, yan yan.', 'Sideways down a mountain road while the blossoms fall.', '桜舞う峠道を、横向きで。'],
   dil: ['Dil', 'Language', '言語'], goruntu: ['Oyun görüntüsü', 'Game view', 'ゲーム画面'],
   // açılış
   yukleniyor: ['Yükleniyor', 'Loading', '読み込み中'], y_foto: ['Dağ, ağaç ve gökyüzü fotoğrafları iniyor', 'Downloading mountain, tree and sky photos', '山と木と空の写真をダウンロード中'], y_dag: ['Dağ yükseliyor', 'Raising the mountain', '山をつくっています'], y_yol: ['Asfalt seriliyor', 'Laying the asphalt', '路面を舗装しています'],
   y_kiraz: ['Kiraz ağaçları açıyor', 'Bringing the cherry trees into bloom', '桜を咲かせています'], y_tabela: ['Yol tabelaları', 'Putting up road signs', '標識を立てています'], y_motor: ['Motor ısınıyor', 'Warming up the engine', 'エンジンを暖めています'], y_araba: ['Araba geliyor', 'Bringing the car round', '車を用意しています'], y_son: ['Son hazırlık. İlk açılış biraz sürebilir.', 'Final touches. The first launch can take a moment.', '最後の準備中。初回は少し時間がかかります。'], hazir: ['Hazır', 'Ready', '準備完了'],
   acilamadi: ['Açılamadı: ', 'Could not start: ', '起動できませんでした: '], h_gok: ['Gökyüzü indirilemedi', 'The sky could not be downloaded', '空のデータをダウンロードできませんでした'], h_dosya: ['Dosya açılamadı: ', 'Could not open file: ', 'ファイルを開けませんでした: '], h_eksik: ['Dosya eksik indi: ', 'File is incomplete: ', 'ファイルが不完全です: '], h_bozuk: ['Bozuk model dosyası', 'Damaged model file', 'モデルファイルが壊れています'],
   h_araba: ['Araba yüklenemedi. Bağlantını kontrol edip yeniden dene.', 'The car could not be loaded. Check your connection and try again.', '車を読み込めませんでした。接続を確認して、もう一度お試しください。'],
+  // haritalar
+  haritalar: ['Harita seçimi', 'Choose a map', 'コースの選択'], h_harita: ['Harita yüklenemedi. Bağlantını kontrol edip yeniden dene.', 'The map could not be loaded. Check your connection and try again.', 'コースを読み込めませんでした。接続を確認して、もう一度お試しください。'],
+  'h.kiraz': ['Kiraz Geçidi', 'Sakura Pass', '桜峠'], 'h.kiraz.i': ['Dağ yolunda, çiçekler dökülürken, yan yan.', 'Sideways down a mountain road while the blossoms fall.', '桜舞う峠道を、横向きで。'],
+  'h.sonbahar': ['Akçaağaç Virajları', 'Maple Hairpins', '紅葉つづら折り'], 'h.sonbahar.i': ['Üst üste keskin dönüşler, kızıl yapraklar, kırmızı köprü.', 'Stacked hairpins, crimson leaves and a red bridge.', '連続ヘアピン、真っ赤な葉、そして赤い橋。'],
+  'h.kar': ['Kar Geçidi', 'Snow Corridor', '雪の回廊'], 'h.kar.i': ['Dev kar duvarları arasında kaygan bir yol. Erken kır, yumuşak git.', 'A slippery road between towering snow walls. Turn in early, stay smooth.', 'そびえる雪の壁の間を滑る道。早めに切って、やさしく操作。'],
+  'h.tokyo': ['Tokyo Otobanı', 'Tokyo Expressway', '東京ハイウェイ'], 'h.tokyo.i': ['Gökdelenler ve neonlar arasında geniş, hızlı bir gece yolu.', 'A wide, fast night road between skyscrapers and neon.', '高層ビルとネオンの間を駆け抜ける、広くて速い夜の道。'],
+  'h.liman': ['Liman Pisti', 'Harbor Circuit', '埠頭サーキット'], 'h.liman.i': ['Konteynerlerin arasında dümdüz, teknik bir drift pisti.', 'A flat, technical drift circuit among the containers.', 'コンテナに囲まれた、平坦でテクニカルなドリフトコース。'],
+  y_akca: ['Akçaağaçlar kızarıyor', 'Turning the maples red', 'もみじが色づいています'], y_kar: ['Kar yağıyor', 'Letting it snow', '雪を降らせています'], y_sehir: ['Gökdelenler yükseliyor', 'Raising the skyscrapers', '高層ビルを建てています'], y_neon: ['Neonlar yanıyor', 'Switching on the neon', 'ネオンを灯しています'], y_rihtim: ['Rıhtım kuruluyor', 'Building the quay', '岸壁をつくっています'], y_kont: ['Konteynerler diziliyor', 'Stacking the containers', 'コンテナを積んでいます'],
   // menü
   arabalar: ['Araba seçimi', 'Choose a car', '車の選択'], onceki: ['Önceki araba', 'Previous car', '前の車'], sonraki: ['Sonraki araba', 'Next car', '次の車'], ayarlar: ['Sürüş ayarları', 'Drive settings', '走行設定'],
   boya: ['Boya', 'Paint', 'ボディカラー'], saat: ['Saat', 'Time of day', '時間帯'], hava: ['Hava', 'Weather', '天気'], surus: ['Sürüş', 'Handling', '運転アシスト'], mod: ['Mod', 'Mode', 'モード'], sur: ['Sür', 'Drive', '走る'],
-  'time.gunduz': ['Gündüz', 'Day', '昼'], 'time.gunbatimi': ['Gün batımı', 'Sunset', '夕暮れ'], 'time.gece': ['Gece', 'Night', '夜'], 'rain.acik': ['Açık', 'Clear', '晴れ'], 'rain.yagmur': ['Yağmur', 'Rain', '雨'],
+  'time.gunduz': ['Gündüz', 'Day', '昼'], 'time.gunbatimi': ['Gün batımı', 'Sunset', '夕暮れ'], 'time.gece': ['Gece', 'Night', '夜'], 'rain.acik': ['Açık', 'Clear', '晴れ'], 'rain.yagmur': ['Yağmur', 'Rain', '雨'], 'rain.kar': ['Tipi', 'Blizzard', '吹雪'],
   'assist.rahat': ['Rahat', 'Relaxed', 'かんたん'], 'assist.rahat.i': ['Direksiyonu bas-tut, araba kayar; bırak, toparlar. Savrulma koruması açık.', 'Hold the steering and the car slides; let go and it straightens. Spin protection is on.', 'ハンドルを切り続けると滑り、離すと立て直します。スピン防止あり。'],
   'assist.dengeli': ['Dengeli', 'Balanced', 'ふつう'], 'assist.dengeli.i': ['Yardım yarı yarıya. Açıyı gazla ve karşı direksiyonla sen ayarlarsın.', 'Half the help. You hold the angle with throttle and countersteer.', 'アシストは半分。角度はアクセルとカウンターで調整します。'],
   'assist.gercek': ['Gerçekçi', 'Realistic', 'リアル'], 'assist.gercek.i': ['Koruma yok. Gamepad önerilir; spin atmak an meselesi.', 'No protection. A gamepad is recommended; a spin is never far away.', 'スピン防止なし。ゲームパッド推奨。油断するとすぐスピンします。'],

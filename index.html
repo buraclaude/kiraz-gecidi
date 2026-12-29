@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#1a1019">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="description" content="Kiraz çiçekli bir dağ geçidinde sekiz Japon arabasıyla oynanan 3D drift oyunu. Türkçe, English, 日本語.">
+<meta name="description" content="Beş haritada, sekiz Japon arabasıyla oynanan 3D drift oyunu. Türkçe, English, 日本語.">
 <meta property="og:title" content="Kiraz Geçidi">
 <meta property="og:description" content="Dağ yolunda, çiçekler dökülürken, yan yan.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d8341c'/%3E%3Cpath d='M5 9q11 4 22 0M8 15h16M11 11v14M21 11v14' stroke='%23fff7f5' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -20,10 +20,11 @@
 <body class="load">
 <canvas id="gl" data-ta="goruntu" aria-label="Oyun görüntüsü"></canvas>
 
-<div id="loading"><div><h1 data-t="ad">Kiraz Geçidi</h1><div class="bar"><i id="lbar"></i></div><p id="ltext" data-t="yukleniyor">Yükleniyor</p></div></div>
+<div id="loading"><div><h1 id="lname">Kiraz Geçidi</h1><div class="bar"><i id="lbar"></i></div><p id="ltext" data-t="yukleniyor">Yükleniyor</p></div></div>
 
 <main id="menu" hidden>
-  <header><h1 data-t="ad">Kiraz Geçidi</h1><p data-t="slogan">Dağ yolunda, çiçekler dökülürken, yan yan.</p><div id="lang" class="seg" role="group" data-ta="dil" aria-label="Dil"></div></header>
+  <header><h1 data-t="ad">Kiraz Geçidi</h1><p id="slogan">Dağ yolunda, çiçekler dökülürken, yan yan.</p><div id="lang" class="seg" role="group" data-ta="dil" aria-label="Dil"></div></header>
+  <section id="maps" role="group" data-ta="haritalar" aria-label="Harita seçimi"></section>
   <section id="pick" data-ta="arabalar" aria-label="Araba seçimi">
     <h2 id="c-name"></h2><p id="c-spec"></p><p id="c-say"></p>
     <div class="cr"><button id="c-prev" data-ta="onceki" aria-label="Önceki araba">◀</button><div id="cars"></div><button id="c-next" data-ta="sonraki" aria-label="Sonraki araba">▶</button></div>

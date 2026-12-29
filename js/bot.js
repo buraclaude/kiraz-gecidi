@@ -6,7 +6,9 @@ export function botInput(car, T, o = {}) {
   const p = T.at(L.s + 6 + sp * P.look, Math.max(-1.8, Math.min(1.8, k * P.line)));
   const cur = car.speed > 2 ? Math.atan2(car.vx, car.vz) : car.yaw; let e = Math.atan2(p.x - car.x, p.z - car.z) - cur; e = Math.atan2(Math.sin(e), Math.cos(e));
   const bd = Math.max(-P.max, Math.min(P.max, k * P.ang)); let st = bd / .6 + e * P.e - (car.r - sp * k) * P.r; st = Math.max(-1, Math.min(1, st)); if (o.digital) st = Math.abs(st) < .3 ? 0 : Math.sign(st);
-  const v = Math.sqrt(P.g / Math.max(mk, .005)) * (o.pace || 1), corner = Math.abs(k) > P.kmin, b = car.beta * Math.sign(k); o.t = (o.t || 0) - 1 / 60; o.h = (o.h || 0) - 1 / 60;
+  const gr = car.grip || 1; let v = Math.sqrt(P.g * gr / Math.max(mk, .005));
+  for (let m = 60; m < 60 + sp * 3.2; m += 5) v = Math.min(v, Math.sqrt(P.g * gr / Math.max(Math.abs(at(m)), .005) + 2 * 4.6 * gr * (m - 45))); v *= o.pace || 1; // uzaktaki viraja frenle yetişebileceği hız
+  const corner = Math.abs(k) > P.kmin, b = car.beta * Math.sign(k); o.t = (o.t || 0) - 1 / 60; o.h = (o.h || 0) - 1 / 60;
   if (corner && b < .16 && sp > 11 && o.t < 0) { o.h = P.hb; o.t = .9; }
   const hand = o.h > 0 && b < .35 ? 1 : 0; return { steer: hand ? Math.sign(k) : st, gas: sp < v ? 1 : corner && b > .15 ? .55 : .2, brake: sp > v * 1.12 ? Math.min(1, (sp / v - 1.05) * 3) : 0, hand, kick: 0, analog: !o.digital };
 }

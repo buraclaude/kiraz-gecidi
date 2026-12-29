@@ -47,18 +47,18 @@ export class Sound {
   tone(f, d = .12, g = .12, dl = 0) { if (!this.ok) return; const ac = this.ac, t = ac.currentTime + dl, o = ac.createOscillator(), a = ac.createGain(); o.type = 'triangle'; o.frequency.value = f; a.gain.setValueAtTime(0, t); a.gain.linearRampToValueAtTime(g, t + .01); a.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(a).connect(this.master); o.start(t); o.stop(t + d + .02); }
   // komşu iki devir katmanı arasında eşit güçte geçiş
   mix(bank, r, amp) { let i = 0; while (i < bank.length - 1 && r > bank[i + 1].r) i++; const a = bank[i], b = bank[i + 1]; if (!b || r <= a.r) { a.w += amp * amp; return; } let x = Math.log(r / a.r) / Math.log(b.r / a.r); x = clamp((x - .15) / .7, 0, 1); a.w += amp * amp * (1 - x); b.w += amp * amp * x; }
-  update(st, on, cockpit, wet) {
+  update(st, on, cockpit, wet, tun = 0, snow = 0) {
     if (!this.ok) return; const t = this.ac.currentTime, S = (p, v, k = .04) => p.setTargetAtTime(v, t, k), L = this.L, E = this.E, r = clamp(st.rpm, 700, 8600), v = Math.abs(st.speed), dt = clamp(t - (this.t0 ?? t), 0, .1); this.t0 = t;
     const gas = clamp(st.thr, 0, 1) * (st.sh > .02 ? .1 : 1); this.load += (gas - this.load) * (1 - Math.exp(-dt / (gas > this.load ? .045 : .07))); const ld = this.load;
     for (const l of this.A) l.w = 0;
     if (this.A.length) { this.mix(this.bOn, r, Math.sqrt(ld)); this.mix(this.bOff, r, .72 * Math.sqrt(1 - ld)); for (const l of this.A) { S(l.g.gain, Math.sqrt(l.w), .022); l.s.playbackRate.setTargetAtTime(clamp(r / l.r, .35, 2.4), t, .014); } }
-    S(this.eg.gain, on ? E.g * (.36 + .55 * ld + .42 * clamp((r - 1500) / 6000, 0, 1)) * (cockpit ? .85 : 1) : 0, on ? .05 : .12); S(this.lp.frequency, cockpit ? 2600 + ld * 2600 : 4200 + ld * 8500 + r * .3, .05); S(this.cab.gain, cockpit ? -5 : 0, .1); S(this.echo.gain, cockpit ? .05 : .16, .1);
+    S(this.eg.gain, on ? E.g * (.36 + .55 * ld + .42 * clamp((r - 1500) / 6000, 0, 1)) * (cockpit ? .85 : 1) : 0, on ? .05 : .12); S(this.lp.frequency, cockpit ? 2600 + ld * 2600 : 4200 + ld * 8500 + r * .3, .05); S(this.cab.gain, cockpit ? -5 : 0, .1); S(this.echo.gain, (cockpit ? .05 : .16) + tun * (cockpit ? .22 : .62), .1);
     S(this.tuG.gain, on ? (st.boost || 0) * .011 * E.tu * (cockpit ? 1.5 : 1) : 0); S(this.tu.frequency, 3400 + (st.boost || 0) * 5400, .1);
     // yüksek devirde gaz bırakılınca turbo tahliyesi ve egzoz çatırtısı
     if (on && st.thr > .6) this.hot = r; else if (on && st.thr < .2 && this.hot) { if (this.hot > 4600) { if ((this.bo || 0) > .5) this.blow(); const n = Math.random() < E.pop * .8 ? 1 + (Math.random() * 3.5 * E.pop | 0) : 0; let q = .07; for (let i = 0; i < n; i++) { this.pop(.45, q); q += .06 + Math.random() * .14; } } this.hot = 0; } if (st.thr > .5) this.bo = st.boost || 0;
-    if (!L.ciyak) return; const go = on ? 1 : 0, sl = clamp((st.slipR - 2.5) / 8, 0, 1) * clamp(v / 6 + .3, 0, 1) * go, big = clamp((st.slipR - 7) / 14, 0, 1) * go, w = wet ? .22 : 1, k = cockpit ? .7 : 1, pr = clamp(.84 + v * .009 + st.slipR * .006, .8, 1.25);
+    if (!L.ciyak) return; const go = on ? 1 : 0, sl = clamp((st.slipR - 2.5) / 8, 0, 1) * clamp(v / 6 + .3, 0, 1) * go, big = clamp((st.slipR - 7) / 14, 0, 1) * go, w = wet ? .22 : snow ? .16 : 1, k = cockpit ? .7 : 1, pr = clamp(.84 + v * .009 + st.slipR * .006, .8, 1.25);
     S(L.ciyak.g.gain, sl * (1 - big * .5) * 1.15 * w * k, .06); S(L.ciyak2.g.gain, sl * big * .9 * w * k, .08); S(L.duman.g.gain, big * .85 * w * k, .09); S(L.ciyak.s.playbackRate, pr, .1); S(L.ciyak2.s.playbackRate, pr * 1.04, .1); S(L.duman.s.playbackRate, .85 + big * .3, .1);
-    S(L.yol.g.gain, go * clamp(v * .0075, 0, .24) * (cockpit ? 1.5 : 1), .1); S(L.yol.s.playbackRate, clamp(.6 + v * .016, .6, 1.3), .2); S(L.ruzgar.g.gain, go * Math.min(.5, v * v * .0004), .1); S(this.windF.frequency, 260 + v * 18, .1);
+    S(L.yol.g.gain, go * clamp(v * (snow ? .013 : .0075), 0, snow ? .42 : .24) * (cockpit ? 1.5 : 1), .1); S(L.yol.s.playbackRate, clamp(.6 + v * .016, .6, 1.3), .2); S(L.ruzgar.g.gain, go * Math.min(.5, v * v * .0004), .1); S(this.windF.frequency, 260 + v * 18, .1);
     S(L.yagmur.g.gain, wet ? (cockpit ? .5 : .34) : 0, .2); S(L.su.g.gain, wet ? go * clamp(v * .03 + sl * .35, 0, .8) : 0, .1); S(L.surtme.g.gain, go * clamp(((st.scrape || 0) - .5) / 9, 0, .8), .03);
   }
 }
